@@ -962,7 +962,7 @@ class Stm32CommonArchSupport(SourcesAndFlagsComponent):
     def contribute(self, target: AbstractTarget, profile: Profile) -> None:
 
         self.add_gnat_sources(
-            "shared/s-bbpara__stm32f4.ads",
+            # "shared/s-bbpara__stm32f4.ads",
             "arm/stm32/s-stm32.ads",
             "arm/stm32/start-rom.S",
             "arm/stm32/start-ram.S",
@@ -1018,6 +1018,11 @@ stm32_board_configuration = {
         "STM32_HSE_Clock_Frequency": "25_000_000",
         "STM32_FLASH_Latency": "6",
     },
+    "stm32f303": {
+        "STM32_Main_Clock_Frequency": "32_000_000",
+        "STM32_HSE_Clock_Frequency": "32_000_000",
+        "STM32_FLASH_Latency": "5", # same as f401?
+    },
 }
 
 
@@ -1049,7 +1054,9 @@ class Stm32(ArmV7MTarget):
 
     @property
     def cortex(self) -> str:
-        if self.mcu.startswith("stm32f4"):
+        if self.mcu.startswith("stm32f3"):
+            return "cortex-m4"
+        elif self.mcu.startswith("stm32f4"):
             return "cortex-m4"
         elif self.mcu.startswith("stm32f7"):
             return "cortex-m7"
@@ -1120,7 +1127,10 @@ class Stm32(ArmV7MTarget):
 
         self.add_gnat_source("arm/stm32/s-bbbopa.ads.tmpl")
 
-        if self.mcu in ["stm32f40x"]:
+        if self.mcu in ["stm32f303"]:
+            self.add_gnat_source("arm/stm32/stm32f303/s-stm32.adb")
+
+        elif self.mcu in ["stm32f40x"]:
             self.add_gnat_source("arm/stm32/stm32f40x/s-stm32.adb")
 
         elif self.mcu in ["stm32f401"]:
