@@ -25,7 +25,7 @@
 --                                                                          --
 ------------------------------------------------------------------------------
 
---  This file provides register definitions for the STM32Fx (ARM Cortex M4/7)
+--  This file provides register definitions for the STM32Fx (ARM Cortex M3/4/7)
 --  microcontrollers from ST Microelectronics.
 
 with Interfaces.STM32;
@@ -41,7 +41,7 @@ package System.STM32 is
       HCLK    : Frequency;
       PCLK1   : Frequency;
       PCLK2   : Frequency;
-      TIMCLK1 : Frequency;
+      TIMCLK1 : Frequency; --  couldnt find anything about f3?
       TIMCLK2 : Frequency;
    end record;
 
@@ -59,12 +59,19 @@ package System.STM32 is
    Push_Pull  : constant GPIO_OTYPER_Values := 0;
    Open_Drain : constant GPIO_OTYPER_Values := 1;
 
+   --  F4 and F7 definiton
    --  OSPEEDR constants
+   --  subtype GPIO_OSPEEDR_Values is Interfaces.STM32.UInt2;
+   --  Speed_2MHz   : constant GPIO_OSPEEDR_Values := 0; -- Low speed
+   --  Speed_25MHz  : constant GPIO_OSPEEDR_Values := 1; -- Medium speed
+   --  Speed_50MHz  : constant GPIO_OSPEEDR_Values := 2; -- Fast speed
+   --  Speed_100MHz : constant GPIO_OSPEEDR_Values := 3; -- High speed
+
+   --  STM32f3xx is defined per chip.
    subtype GPIO_OSPEEDR_Values is Interfaces.STM32.UInt2;
-   Speed_2MHz   : constant GPIO_OSPEEDR_Values := 0; -- Low speed
-   Speed_25MHz  : constant GPIO_OSPEEDR_Values := 1; -- Medium speed
-   Speed_50MHz  : constant GPIO_OSPEEDR_Values := 2; -- Fast speed
-   Speed_100MHz : constant GPIO_OSPEEDR_Values := 3; -- High speed
+   Speed_2MHz  : constant GPIO_OSPEEDR_Values := 0; -- Low speed
+   Speed_10MHz : constant GPIO_OSPEEDR_Values := 2; -- Medium speed
+   Speed_50MHz : constant GPIO_OSPEEDR_Values := 3; -- High speed
 
    --  PUPDR constants
    subtype GPIO_PUPDR_Values is Interfaces.STM32.UInt2;
@@ -73,8 +80,10 @@ package System.STM32 is
    Pull_Down : constant GPIO_PUPDR_Values := 2;
 
    --  AFL constants
-   AF_USART1  : constant Interfaces.STM32.UInt4 := 7;
-   AF_USART6  : constant Interfaces.STM32.UInt4 := 8;
+   --  AF_USART1 : constant Interfaces.STM32.UInt4 := 7;
+   --  AF_USART6 : constant Interfaces.STM32.UInt4 := 8;
+
+   --  STMf303 does not have USART6 AF
 
    type MCU_ID_Register is record
       DEV_ID   : Interfaces.STM32.UInt12;
@@ -96,9 +105,9 @@ package System.STM32 is
      with Size => 2;
 
    type AHB_Prescaler_Enum is
-     (DIV2,  DIV4,   DIV8,   DIV16,
-      DIV64, DIV128, DIV256, DIV512)
-     with Size => 3;
+     (DIV2,   DIV4,   DIV8,
+      DIV16, DIV64, DIV128, DIV256, DIV512)
+   with Size => 3;
 
    type AHB_Prescaler is record
       Enabled : Boolean := False;
@@ -113,7 +122,10 @@ package System.STM32 is
    AHBPRE_DIV1 : constant AHB_Prescaler := (Enabled => False, Value => DIV2);
 
    type APB_Prescaler_Enum is
-     (DIV2,  DIV4,  DIV8,  DIV16)
+     (DIV2,
+      DIV4,
+      DIV8,
+      DIV16)
      with Size => 2;
 
    type APB_Prescaler is record
@@ -131,67 +143,88 @@ package System.STM32 is
       I2SSEL_CKIN)
      with Size => 1;
 
-   type MCO1_Clock_Selection is
-     (MCO1SEL_HSI,
-      MCO1SEL_LSE,
-      MCO1SEL_HSE,
-      MCO1SEL_PLL)
+   --  type MCO1_Clock_Selection is
+   --    (MCO1SEL_HSI,
+   --     MCO1SEL_LSE,
+   --     MCO1SEL_HSE,
+   --     MCO1SEL_PLL)
+   --    with Size => 2;
+   --
+   --  type MCO2_Clock_Selection is
+   --    (MCO2SEL_SYSCLK,
+   --     MCO2SEL_PLLI2S,
+   --     MCO2SEL_HSE,
+   --     MCO2SEL_PLL)
+   --    with Size => 2;
+
+   type MCO_Clock_Selection is
+     (MCOSEL_LSI,
+      MCOSEL_LSE,
+      MCOSEL_SYSCLK,
+      MCOSEL_HSI,
+      MCOSEL_HSE,
+      MCOSEL_PLL_DIV2)
      with Size => 2;
 
-   type MCO2_Clock_Selection is
-     (MCO2SEL_SYSCLK,
-      MCO2SEL_PLLI2S,
-      MCO2SEL_HSE,
-      MCO2SEL_PLL)
-     with Size => 2;
-
-   type MCOx_Prescaler is
-     (MCOxPRE_DIV1,
-      MCOxPRE_DIV2,
-      MCOxPRE_DIV3,
-      MCOxPRE_DIV4,
-      MCOxPRE_DIV5)
+   type MCO_Prescaler is
+     (MCOPRE_DIV1,
+      MCOPRE_DIV2,
+      MCOPRE_DIV4,
+      MCOPRE_DIV8,
+      MCOPRE_DIV16,
+      MCOPRE_DIV32,
+      MCOPRE_DIV64,
+      MCOPRE_DIV128)
      with Size => 3;
-   for MCOx_Prescaler use
-     (MCOxPRE_DIV1 => 0,
-      MCOxPRE_DIV2 => 2#100#,
-      MCOxPRE_DIV3 => 2#101#,
-      MCOxPRE_DIV4 => 2#110#,
-      MCOxPRE_DIV5 => 2#111#);
+   for MCO_Prescaler use
+     (MCOPRE_DIV1   => 2#000#,
+      MCOPRE_DIV2   => 2#001#,
+      MCOPRE_DIV4   => 2#010#,
+      MCOPRE_DIV8   => 2#011#,
+      MCOPRE_DIV16  => 2#100#,
+      MCOPRE_DIV32  => 2#101#,
+      MCOPRE_DIV64  => 2#110#,
+      MCOPRE_DIV128 => 2#111#);
 
    --  Constants for RCC CR register
 
-   subtype PLLM_Range is Integer range 2 .. 63;
-   subtype PLLN_Range is Integer range 50 .. 432;
-   subtype PLLP_Range is Integer range 2 .. 8
-     with Static_Predicate => (case PLLP_Range is
-                                 when 2 | 4 | 6 | 8 => True,
-                                 when others => False);
-   subtype PLLQ_Range is Integer range 2 .. 15;
+   --  subtype PLLM_Range is Integer range 2 .. 63;
+   --  subtype PLLN_Range is Integer range 50 .. 432;
+   --  subtype PLLP_Range is Integer range 2 .. 8
+   --  with Static_Predicate =>
+   --      (case PLLP_Range is
+   --         when 2 | 4 | 6 | 8 => True,
+   --         when others        => False);
 
-   subtype HSECLK_Range is Integer range   1_000_000 ..  26_000_000;
-   subtype PLLIN_Range  is Integer range     950_000 ..   2_000_000;
-   subtype PLLVC0_Range is Integer range 192_000_000 .. 432_000_000;
-   subtype PLLOUT_Range is Integer range  24_000_000 .. 216_000_000;
-   subtype SYSCLK_Range is Integer range           1 .. 216_000_000;
-   subtype HCLK_Range   is Integer range           1 .. 216_000_000;
-   subtype PCLK1_Range  is Integer range           1 ..  54_000_000;
-   subtype PCLK2_Range  is Integer range           1 .. 108_000_000;
-   subtype SPII2S_Range is Integer range           1 ..  37_500_000;
-   pragma Unreferenced (SPII2S_Range);
+   --  subtype PLLQ_Range is Integer range 2 .. 15;
+
+   --  subtype HSECLK_Range is Integer range   1_000_000 ..  26_000_000;
+   --  subtype PLLIN_Range  is Integer range     950_000 ..   2_000_000;
+   --  subtype PLLVC0_Range is Integer range 192_000_000 .. 432_000_000;
+   --  subtype PLLOUT_Range is Integer range  24_000_000 .. 216_000_000;
+   --  subtype SYSCLK_Range is Integer range           1 .. 216_000_000;
+   --  subtype HCLK_Range   is Integer range           1 .. 216_000_000;
+   --  subtype PCLK1_Range  is Integer range           1 ..  54_000_000;
+   --  subtype PCLK2_Range  is Integer range           1 .. 108_000_000;
+   --  subtype SPII2S_Range is Integer range           1 ..  37_500_000;
+   --  pragma Unreferenced (SPII2S_Range);
+
+   --  STM32f3 doesn't have the same fancy PLL features as F4/F7
 
    --  These internal low and high speed clocks are fixed (do not modify)
 
-   HSICLK : constant := 16_000_000;
-   LSICLK : constant :=     32_000;
+   HSICLK : constant := 8_000_000;
+   LSICLK : constant :=    40_000;  -- only about. Between 30-50kHz
 
-   MCU_ID : MCU_ID_Register with Volatile,
-                                 Address => System'To_Address (16#E004_2000#);
+   MCU_ID : Mcu_Id_Register with Volatile, Address => System'To_Address (16#E004_2000#);
    --  Only 32-bits access supported (read-only)
 
    DEV_ID_STM32F40xxx : constant := 16#413#; --  STM32F40xxx/41xxx
    DEV_ID_STM32F42xxx : constant := 16#419#; --  STM32F42xxx/43xxx
    DEV_ID_STM32F46xxx : constant := 16#434#; --  STM32F469xx/479xx
    DEV_ID_STM32F74xxx : constant := 16#449#; --  STM32F74xxx/75xxx
+   DEV_ID_STM32F303XB : constant := 16#422#;
+   DEV_ID_STM32F303X6 : constant := 16#438#;
+   DEV_ID_STM32F303XD : constant := 16#446#;
 
 end System.STM32;

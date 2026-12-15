@@ -318,3 +318,10 @@ begin
    Reset_Clocks;
    Initialize_Clocks;
 end Setup_Pll;
+
+
+
+
+
+--  VERY BIG TODO HERE.
+--  I have to rewrite this all to use no PLL cus its differnt on the f3...
